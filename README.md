@@ -77,7 +77,7 @@ De app werkt **volledig zelfstandig** op de TV (geen externe server of PC-pipeli
 - **Provider:** **Google Gemini API** via directe REST-aanroep vanuit de Android-app.
 - **Model:** Standaard een snel/sterk Gemini-model (bijv. Gemini Flash of Pro), met de **modelnaam instelbaar** zodat upgraden eenvoudig blijft.
 
-### Thema-diversiteit (Categorie-mixer)
+### Thema-diversiteit (Categorie-mixer & Datum-/feestdagthema's)
 Om te voorkomen dat het LLM steeds dezelfde clichés kiest (zoals enkel vulkanen of het zonnestelsel), stuurt de app de onderwerpkeuze actief aan:
 - **Brede categorie-mixer:** Roteert over uiteenlopende leerzame domeinen, zoals:
   - Natuur & dieren
@@ -88,6 +88,7 @@ Om te voorkomen dat het LLM steeds dezelfde clichés kiest (zoals enkel vulkanen
   - Geschiedenis & oudheid
   - Alledaagse wetenschap & natuurkunde
   - Voeding, sport, muziek & kunst
+- **Datum- & feestdagafhankelijke thema's:** De app houdt rekening met de kalender en kan rond **Nederlandse feest-, gedenk- en bijzondere dagen** (zoals Koningsdag, 4 & 5 mei, Kerst, Sinterklaas, Pasen, Dierendag, Prinsjesdag of de start van een nieuw seizoen) automatisch een passend leerzaam onderwerp genereren en uitleggen (bijv. *Waarom vieren we 5 mei?*, *Hoe werkt het koningshuis?* of *Waarom worden de dagen in de winter korter?*). Zulke datumgebonden infographics kunnen op de betreffende dag(en) voorrang krijgen in de weergave.
 - **Anti-herhalingslijst:** Eerder gegenereerde titels worden meegestuurd in de prompt zodat dubbele onderwerpen worden vermeden.
 - **Uitbreidbaar:** Later kunnen categorieën aan/uit worden gezet of eigen gewenste onderwerpen worden toegevoegd.
 
@@ -130,11 +131,11 @@ app/
 ├── generator/
 │   ├── GeminiApiClient.kt            # Directe REST-client voor Google Gemini API
 │   ├── PromptBuilder.kt              # System prompt, ontwerpcontract, leeftijdsniveau
-│   ├── CategoryMixer.kt              # Categorie-rotatie + anti-herhalingslijst
+│   ├── CategoryMixer.kt              # Categorie-rotatie, NL feestdagen/kalender + anti-herhalingslijst
 │   └── InfographicSyncWorker.kt      # WorkManager-taak (2–3 per dag, daglimiet)
 ├── data/
 │   ├── InfographicRepository.kt      # Beheer van lokale bibliotheek + meegebundelde startset
-│   ├── InfographicMetadata.kt        # Titel, categorie, pad, status, weergavehistorie
+│   ├── InfographicMetadata.kt        # Titel, categorie, datum/geldigheid (bijv. feestdag), pad, status, weergavehistorie
 │   └── SettingsStore.kt              # DataStore (weergavetijd, modelnaam, daglimiet, categorieën)
 └── ui/
     ├── MainTvActivity.kt             # TV-app startscherm: voorvertoning, bibliotheek, handmatig starten
