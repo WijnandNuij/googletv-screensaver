@@ -21,8 +21,9 @@ Een zelfstandige Android TV / Google TV screensaver-app die rustige, leerzame in
 ## 2. Doelplatform, Hardware & Installatie
 
 - **Platform:** Native Android TV / Google TV-app in **Kotlin** (`DreamService` voor de screensaver + reguliere TV-app voor instellingen, voorvertoning en beheer).
-- **Doelapparaat:** Philips 48OLED936 (48" 4K OLED).
-- **Activatie:** Start automatisch na **X minuten inactiviteit** (via Android systeeminstellingen / ADB).
+- **Doelapparaat:** Philips 48OLED936 (48" 4K OLED, Android TV 10/11).
+- **Launcher:** **Projectivy Launcher** — werkt probleemloos samen met een Android `DreamService` (zolang Projectivy het scherm niet geforceerd wakker houdt). Met Back/Home keer je direct terug naar Projectivy, en sideloaded apps zijn er eenvoudig op het startscherm te plaatsen.
+- **Activatie:** Start automatisch na **X minuten inactiviteit** (via Android systeeminstellingen / ADB). De inactiviteitstijd wordt iets korter ingesteld dan Philips' eigen ingebouwde OLED-screensaver, zodat onze infographics altijd als eerste starten.
 - **Distributie (persoonlijk gebruik):**
   - Sideloading via **ADB over wifi** op de Philips TV.
   - **Eenmalige ADB-configuratie** (indien Philips third-party screensavers verbergt in het TV-instellingenmenu), o.a. via `screensaver_components`, `screensaver_activate_on_sleep` en de gewenste inactiviteitstijd (`screen_off_timeout`).
@@ -144,7 +145,25 @@ app/
 
 ---
 
-## 8. Gefaseerd Stappenplan
+## 8. Tech Stack & Benodigdheden
+
+- **Programmeertaal & Build:** **Kotlin** + Gradle (Kotlin hoeft niet los geïnstalleerd te worden; Gradle downloadt de compiler en dependencies automatisch).
+- **Ontwikkelomgeving op deze PC (geverifieerd ✅):**
+  - **Android Studio:** geïnstalleerd (`C:\Program Files\Android\Android Studio`, met ingebouwde JBR / OpenJDK `25.0.4.1`).
+  - **Android SDK:** geïnstalleerd (`%LOCALAPPDATA%\Android\Sdk`) met platform **`android-37.0`**, Build-Tools **`36.0.0`** en Emulator.
+  - **Omgevingsvariabelen & PATH:** `JAVA_HOME` (Android Studio JBR), `ANDROID_HOME` en Android SDK `platform-tools` / `emulator` zijn ingesteld; `adb` verwijst nu direct naar SDK-versie `37.0.3` (oude `C:\adb` en Oracle Java 8 PATH-regels verwijderd).
+  - **Python:** Python `3.15` aanwezig (handig voor snel lokaal testen van Gemini-prompts in Fase 1).
+- **Android-versies (API-levels):**
+  - `minSdk = 29` (Android 10 — geschikt voor de Philips 48OLED936 op Android TV 10/11 en nieuwere Google TV's).
+  - `compileSdk` / `targetSdk`: afgestemd op de geïnstalleerde Android SDK (API 35–37; standaard API 35/36 of `android-37.0` afhankelijk van de gekozen AGP-versie).
+- **Nog eenmalig in te stellen:**
+  - [ ] **Philips 48OLED936:** Ontwikkelaarsopties inschakelen (*Instellingen → Apparaatvoorkeuren → Info → 7× op Build*) en **USB-/Netwerkfoutopsporing (ADB)** aanzetten op hetzelfde wifi-netwerk.
+  - [ ] **Google Gemini API-key:** aanmaken via [Google AI Studio](https://aistudio.google.com).
+  - [ ] *(Optioneel)* **Android TV Emulator (AVD)** aanmaken in Android Studio Device Manager om de TV-layout en `DreamService` ook op de PC te kunnen testen (momenteel staat er alleen `Medium_Phone_API_37.0`).
+
+---
+
+## 9. Gefaseerd Stappenplan
 
 - [ ] **Fase 1 – Prompt & Design-contract:** Ontwerpen en lokaal testen van de Gemini system prompt en 3–5 gouden HTML/SVG-voorbeelden (op 16:9 donkere OLED-stijl met rustige stapsgewijze beweging).
 - [ ] **Fase 2 – Basis Android TV-app & `DreamService`:** Kotlin-project opzetten, sandboxed `WebView`-renderer, minimalistische overlay (klok, voortgangslijn, pixel-shift), interactieve afstandsbediening-navigatie en meegebundelde start-infographics testen op de Philips 48OLED936 via ADB.
