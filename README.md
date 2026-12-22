@@ -1,8 +1,10 @@
 # Google TV – Informatieve Screensaver (Infographics)
 
-Een zelfstandige Android TV / Google TV screensaver-app die rustige, leerzame infographics toont voor kinderen (tot en met 10 jaar), aangedreven door de **Google Gemini API**. Specifiek ontworpen voor een **Philips 48OLED936**.
+Een zelfstandige Android TV / Google TV screensaver-app die rustige, leerzame infographics toont voor kinderen (tot en met 10 jaar), specifiek ontworpen voor een **Philips 48OLED936**.
 
-> **Status:** Ontwerp & technisch plan uitgewerkt — nog geen code geschreven.
+In **v1** draait de app volledig kostenloos (€0 API-kosten) op een lokaal/batchgewijs met een LLM gegenereerde bibliotheek van HTML/SVG-infographics. De architectuur is direct voorbereid om in **v2** uit te breiden met automatische LLM API-calls (Google Gemini) vanaf de TV.
+
+> **Status:** Ontwerp & technisch plan uitgewerkt, ontwikkelomgeving geverifieerd — klaar om te starten met Fase 1.
 
 ---
 
@@ -27,17 +29,19 @@ Een zelfstandige Android TV / Google TV screensaver-app die rustige, leerzame in
 - **Distributie (persoonlijk gebruik):**
   - Sideloading via **ADB over wifi** op de Philips TV.
   - **Eenmalige ADB-configuratie** (indien Philips third-party screensavers verbergt in het TV-instellingenmenu), o.a. via `screensaver_components`, `screensaver_activate_on_sleep` en de gewenste inactiviteitstijd (`screen_off_timeout`).
-- **Configuratie & API-key:**
-  - De Gemini API-key wordt eenvoudig ingesteld via `local.properties` / build-config (of optioneel later via een QR-code / lokale webpagina vanaf telefoon), zodat er niet met de TV-afstandsbediening getypt hoeft te worden.
-  - Dagelijkse instellingen (weergavetijd, categorieën, voorraad) zijn met de afstandsbediening aan te passen in de TV-app.
+- **Configuratie:**
+  - Dagelijkse instellingen (weergavetijd, categorieën, bibliotheek) zijn met de afstandsbediening aan te passen in de TV-app.
+  - In **v1** is geen API-key nodig. Wanneer we in **v2** automatische API-calls toevoegen, kan de key eenvoudig via `local.properties` / build-config (of optioneel via lokale QR/webpagina vanaf telefoon) worden ingesteld.
 
 ---
 
 ## 3. Visuele Stijl, Beweging & OLED-bescherming
 
-### Rendering: Vrije HTML/SVG-infographics
-- Elke infographic is een zelfstandige, door het LLM gegenereerde **HTML/SVG/CSS-pagina**, opgemaakt voor een vaste 16:9 TV-viewport (`1920×1080`).
-- Weergave gebeurt in een **sandboxed Android `WebView`** op volledig scherm (scherpe vector-rendering op 4K TV).
+### Rendering: Gedeeld HTML/CSS-raamwerk + vrije SVG-infographics
+- Elke infographic wordt weergegeven in een **sandboxed Android `WebView`** op een vaste 16:9 TV-viewport (`1920×1080`) voor haarscherpe vector-rendering op 4K TV.
+- **Gedeeld basisraamwerk in de app (`shell.html` + `base.css`):** De app levert het consistente OLED-kleurenpalet, de TV-veilige marges, leesbare typografie, titel-/leerdoelbalk en standaard rustige fade-/opbouw-animaties.
+- **Unieke inhoud per onderwerp:** Elke infographic levert alleen zijn eigen compacte **SVG-illustratie/diagram** en **stapsgewijze uitlegblokken** (plus metadata).
+  - Voordeel: altijd consistente TV-kwaliteit én **50–60% minder tokens** per infographic (ideaal voor zowel batch-generatie nu als API-calls later).
 
 ### Rustige, functionele beweging
 - **Geen** drukke GIF's, flitsende overgangen of onrustige animaties.
@@ -65,22 +69,25 @@ De screensaver draait als een **interactieve `DreamService`** (`isInteractive = 
 |---|---|
 | **Links / Rechts** | Vorige / volgende infographic |
 | **OK** | Pauzeren / hervatten (om langer te lezen; subtiel pauze-icoon) |
-| **Omhoog / Menu** | Huidige infographic verwijderen/verbergen (vangnet bij minder geslaagde generatie) |
-| **Back / Home** | Screensaver direct afsluiten en terug naar TV |
+| **Omhoog / Menu** | Huidige infographic verbergen/verwijderen (vangnet bij minder geslaagde infographic) |
+| **Back / Home** | Screensaver direct afsluiten en terug naar TV (Projectivy Launcher) |
 
 ---
 
-## 5. Contentgeneratie, Variatie & Caching (Google Gemini)
+## 5. Contentgeneratie, Variatie & Bibliotheek
 
-De app werkt **volledig zelfstandig** op de TV (geen externe server of PC-pipeline nodig).
+### Aanpak v1 (nu — €0 extra API-kosten): Gecureerde batch-bibliotheek
+- Infographics worden vooraf in batches gegenereerd met behulp van een LLM (bijv. via je bestaande Gemini Pro-abonnement of hier in de ontwikkelomgeving) en direct visueel getest in de PC-browser op 16:9.
+- De set wordt opgeslagen als losse infographic-bestanden + een `catalog.json` (met titel, leerdoel, categorie, datum/feestdag-geldigheid) en meegebundeld in de Android-app (100% offline, directe opstarttijd).
+- **Makkelijk bijvullen zonder app-rebuild:** naast meegebundelde infographics kan de app ook een lokale map op de TV inlezen (bijv. bij te vullen via `adb push`, of optioneel gratis synchroniseren vanaf een eigen GitHub-repository).
 
-### LLM-integratie
-- **Provider:** **Google Gemini API** via directe REST-aanroep vanuit de Android-app.
-- **Model:** Standaard een snel/sterk Gemini-model (bijv. Gemini Flash of Pro), met de **modelnaam instelbaar** zodat upgraden eenvoudig blijft.
+### Aanpak v2 (later — optioneel): Automatische aanvulling via Gemini API
+- De app wordt zo opgezet dat er later eenvoudig een `InfographicGenerator` (via **Google Gemini API**, bijv. een zuinig Flash-model met instelbare modelnaam) en een `WorkManager`-taak (bijv. 1 nieuwe per dag of enkele per week, met harde limiet) bijgeschakeld kunnen worden.
+- Dankzij het gedeelde HTML/CSS-raamwerk blijft het tokenverbruik daarbij minimaal.
 
 ### Thema-diversiteit (Categorie-mixer & Datum-/feestdagthema's)
-Om te voorkomen dat het LLM steeds dezelfde clichés kiest (zoals enkel vulkanen of het zonnestelsel), stuurt de app de onderwerpkeuze actief aan:
-- **Brede categorie-mixer:** Roteert over uiteenlopende leerzame domeinen, zoals:
+Om variatie te waarborgen en clichés te voorkomen, dekt de bibliotheek (en later de automatische generator) een breed scala aan onderwerpen:
+- **Brede categorieën:**
   - Natuur & dieren
   - Ruimte & sterrenkunde
   - Het menselijk lichaam
@@ -89,33 +96,21 @@ Om te voorkomen dat het LLM steeds dezelfde clichés kiest (zoals enkel vulkanen
   - Geschiedenis & oudheid
   - Alledaagse wetenschap & natuurkunde
   - Voeding, sport, muziek & kunst
-- **Datum- & feestdagafhankelijke thema's:** De app houdt rekening met de kalender en kan rond **Nederlandse feest-, gedenk- en bijzondere dagen** (zoals Koningsdag, 4 & 5 mei, Kerst, Sinterklaas, Pasen, Dierendag, Prinsjesdag of de start van een nieuw seizoen) automatisch een passend leerzaam onderwerp genereren en uitleggen (bijv. *Waarom vieren we 5 mei?*, *Hoe werkt het koningshuis?* of *Waarom worden de dagen in de winter korter?*). Zulke datumgebonden infographics kunnen op de betreffende dag(en) voorrang krijgen in de weergave.
-- **Anti-herhalingslijst:** Eerder gegenereerde titels worden meegestuurd in de prompt zodat dubbele onderwerpen worden vermeden.
-- **Uitbreidbaar:** Later kunnen categorieën aan/uit worden gezet of eigen gewenste onderwerpen worden toegevoegd.
-
-### Lokale voorraad & Achtergrond-aanvulling
-- **Meegebundelde basisset:** Enkele handgemaakte/vooraf geteste voorbeeld-infographics zitten standaard in de app, zodat de screensaver vanaf het eerste moment direct en offline werkt.
-- **Lokale cache:** Alle gegenereerde HTML/SVG-bestanden en metadata (titel, categorie, aanmaakdatum, weergavecount, verwijderd-status) worden lokaal op de TV opgeslagen.
-- **Periodiek bijgenereren (`WorkManager`):** Op de achtergrond genereert de app automatisch bijv. **2–3 nieuwe infographics per dag** bij (met een harde daglimiet en maximale voorraadgrootte).
-  - Voordeel: de screensaver start altijd direct zonder wachttijd, werkt ook als wifi/API even hapert, en de API-kosten blijven volledig voorspelbaar.
+- **Datum- & feestdagafhankelijke thema's:** De app houdt rekening met de kalender en geeft rond **Nederlandse feest-, gedenk- en bijzondere dagen** (zoals Koningsdag, 4 & 5 mei, Kerst, Sinterklaas, Pasen, Dierendag, Prinsjesdag of de start van een nieuw seizoen) voorrang aan passende, leerzame infographics (bijv. *Waarom vieren we 5 mei?*, *Hoe werkt het koningshuis?* of *Waarom worden de dagen in de winter korter?*). Zulke datumgebonden infographics verschijnen alleen in hun relevante periode.
+- **Anti-herhaling:** Eerder getoonde of bestaande titels worden bijgehouden zodat kinderen steeds frisse onderwerpen zien.
 
 ---
 
 ## 6. Kwaliteitscontrole & Kindveiligheid
 
-Omdat de app vrije HTML/SVG live genereert, wordt kwaliteit en veiligheid op drie lagen geborgd:
-
-1. **Strenge system prompt & ontwerpcontract:**
-   - Kindveilige, positieve, feitelijk kloppende uitleg op niveau 7–10 jaar in het Nederlands.
-   - Vaste 16:9 TV-layout (`1920×1080`), minimale lettergroottes voor leesbaarheid op ~3 meter afstand, ruime marges (TV-overscan safe area), donkere OLED-achtergrond.
-   - Zelfvoorzienende inline HTML/SVG/CSS: geen externe afbeeldingen, geen externe fonts/CDN's, geen externe scripts.
-   - Duidelijke animatieregels: langzame, vloeiende CSS-overgangen/keyframes passend binnen de eerste 25–40 seconden, zonder knipperende effecten.
-2. **Technische validatie & sandboxing in de app:**
-   - Structuurcheck na generatie (geldige HTML/SVG, geen verboden externe URL's of netwerkverzoeken, redelijke bestandsgrootte).
-   - **Sandboxed `WebView`:** netwerktoegang voor paginacontent volledig geblokkeerd (`blockNetworkLoads = true`), lokale bestands- en contenttoegang afgeschermd, JS-console-errors en render-fouten worden afgevangen.
-   - Bij een foutieve infographic schakelt de screensaver stil door naar de volgende en markeert de defecte versie als ongeldig.
-3. **Menselijk vangnet via afstandsbediening:**
-   - Met één actie op de afstandsbediening kan een minder duidelijke of visueel rommelige infographic direct worden verwijderd uit de lokale bibliotheek.
+1. **In v1 (directe controle vooraf):** Elke gegenereerde infographic wordt eerst op de PC in 16:9 bekeken op leesbaarheid, feitelijke juistheid, rustige beweging en kindvriendelijkheid voordat hij in de bibliotheek gaat.
+2. **Ontwerpcontract & technische sandboxing in de app:**
+   - Vaste 16:9 TV-layout (`1920×1080`), minimale lettergroottes voor ~3 meter kijkafstand, ruime TV-overscan marges, donkere OLED-achtergrond.
+   - Zelfvoorzienende inline HTML/SVG/CSS zonder externe afbeeldingen, fonts of scripts.
+   - **Sandboxed `WebView`:** netwerktoegang voor paginacontent geblokkeerd (`blockNetworkLoads = true`), lokale bestands- en contenttoegang afgeschermd, JS-console-errors en render-fouten afgevangen (automatisch overslaan bij fout).
+   - Voorbereid op v2 met `HtmlValidator` voor automatisch gegenereerde content.
+3. **Vangnet via afstandsbediening:**
+   - Met één actie op de afstandsbediening kan een minder duidelijke infographic direct worden verborgen.
 
 ---
 
@@ -123,24 +118,30 @@ Omdat de app vrije HTML/SVG live genereert, wordt kwaliteit en veiligheid op dri
 
 ```text
 app/
-├── dream/
-│   ├── InfographicDreamService.kt    # Interactieve DreamService (KeyEvents, lifecycle)
-│   └── OverlayController.kt          # Subtiele klok, voortgangslijn, pixel-shift, bedieningshints
-├── renderer/
-│   ├── SandboxedInfographicWebView.kt # Beveiligde 16:9 WebView + foutdetectie + crossfade
-│   └── HtmlValidator.kt              # Validatie van LLM-output (HTML/SVG, geen externe bronnen)
-├── generator/
-│   ├── GeminiApiClient.kt            # Directe REST-client voor Google Gemini API
-│   ├── PromptBuilder.kt              # System prompt, ontwerpcontract, leeftijdsniveau
-│   ├── CategoryMixer.kt              # Categorie-rotatie, NL feestdagen/kalender + anti-herhalingslijst
-│   └── InfographicSyncWorker.kt      # WorkManager-taak (2–3 per dag, daglimiet)
-├── data/
-│   ├── InfographicRepository.kt      # Beheer van lokale bibliotheek + meegebundelde startset
-│   ├── InfographicMetadata.kt        # Titel, categorie, datum/geldigheid (bijv. feestdag), pad, status, weergavehistorie
-│   └── SettingsStore.kt              # DataStore (weergavetijd, modelnaam, daglimiet, categorieën)
-└── ui/
-    ├── MainTvActivity.kt             # TV-app startscherm: voorvertoning, bibliotheek, handmatig starten
-    └── SettingsScreen.kt             # Eenvoudige D-pad-vriendelijke instellingen
+├── src/main/assets/infographics/
+│   ├── shell.html                     # Gedeeld 16:9 OLED-raamwerk (layout, typografie, rustige animatie-CSS)
+│   ├── catalog.json                   # Overzicht met metadata (titel, categorie, datum/feestdag-geldigheid)
+│   └── items/*.html                   # Losse, compacte SVG/uitleg-infographics (v1 basisbibliotheek)
+└── src/main/java/.../
+    ├── dream/
+    │   ├── InfographicDreamService.kt # Interactieve DreamService (KeyEvents, lifecycle)
+    │   └── OverlayController.kt       # Subtiele klok, voortgangslijn, pixel-shift, bedieningshints
+    ├── renderer/
+    │   ├── SandboxedInfographicWebView.kt # Beveiligde 16:9 WebView + foutdetectie + crossfade
+    │   └── HtmlValidator.kt           # Validatie van infographic-bestanden (geen externe bronnen)
+    ├── data/
+    │   ├── InfographicRepository.kt   # Laadt assets + lokale map, slimme rotatie & NL feestdag-prioriteit
+    │   ├── InfographicMetadata.kt     # Titel, categorie, geldigheidsperiode (feestdag), pad, verborgen-status
+    │   ├── SpecialDayCalendar.kt      # Nederlandse feest-, gedenk- en seizoensdagen
+    │   └── SettingsStore.kt           # DataStore (weergavetijd, categorieën, verborgen items)
+    ├── generator/                     # [v2 – later uit te breiden]
+    │   ├── GeminiApiClient.kt         # Directe REST-client voor Google Gemini API (Flash-model)
+    │   ├── PromptBuilder.kt           # System prompt, ontwerpcontract, leeftijdsniveau
+    │   ├── CategoryMixer.kt           # Categorie-rotatie + anti-herhalingslijst
+    │   └── InfographicSyncWorker.kt   # WorkManager-taak met strakke dag-/weeklimiet
+    └── ui/
+        ├── MainTvActivity.kt          # TV-app startscherm: voorvertoning, bibliotheek, handmatig starten
+        └── SettingsScreen.kt          # Eenvoudige D-pad-vriendelijke instellingen
 ```
 
 ---
@@ -151,21 +152,21 @@ app/
 - **Ontwikkelomgeving op deze PC (geverifieerd ✅):**
   - **Android Studio:** geïnstalleerd (`C:\Program Files\Android\Android Studio`, met ingebouwde JBR / OpenJDK `25.0.4.1`).
   - **Android SDK:** geïnstalleerd (`%LOCALAPPDATA%\Android\Sdk`) met platform **`android-37.0`**, Build-Tools **`36.0.0`** en Emulator.
-  - **Omgevingsvariabelen & PATH:** `JAVA_HOME` (Android Studio JBR), `ANDROID_HOME` en Android SDK `platform-tools` / `emulator` zijn ingesteld; `adb` verwijst nu direct naar SDK-versie `37.0.3` (oude `C:\adb` en Oracle Java 8 PATH-regels verwijderd).
-  - **Python:** Python `3.15` aanwezig (handig voor snel lokaal testen van Gemini-prompts in Fase 1).
+  - **Omgevingsvariabelen & PATH:** `JAVA_HOME`, `ANDROID_HOME`, `java` (OpenJDK `25.0.4.1`) en `adb` (versie `37.0.3`) zijn volledig ingesteld en geverifieerd.
+  - **Python:** Python `3.15` aanwezig.
 - **Android-versies (API-levels):**
   - `minSdk = 29` (Android 10 — geschikt voor de Philips 48OLED936 op Android TV 10/11 en nieuwere Google TV's).
-  - `compileSdk` / `targetSdk`: afgestemd op de geïnstalleerde Android SDK (API 35–37; standaard API 35/36 of `android-37.0` afhankelijk van de gekozen AGP-versie).
-- **Nog eenmalig in te stellen:**
+  - `compileSdk` / `targetSdk`: afgestemd op de geïnstalleerde Android SDK (API 35–37).
+- **Nog eenmalig in te stellen (vóór testen op de TV):**
   - [ ] **Philips 48OLED936:** Ontwikkelaarsopties inschakelen (*Instellingen → Apparaatvoorkeuren → Info → 7× op Build*) en **USB-/Netwerkfoutopsporing (ADB)** aanzetten op hetzelfde wifi-netwerk.
-  - [ ] **Google Gemini API-key:** aanmaken via [Google AI Studio](https://aistudio.google.com).
   - [ ] *(Optioneel)* **Android TV Emulator (AVD)** aanmaken in Android Studio Device Manager om de TV-layout en `DreamService` ook op de PC te kunnen testen (momenteel staat er alleen `Medium_Phone_API_37.0`).
+  - [ ] *(Pas nodig in v2)* **Google Gemini API-key** aanmaken via [Google AI Studio](https://aistudio.google.com).
 
 ---
 
 ## 9. Gefaseerd Stappenplan
 
-- [ ] **Fase 1 – Prompt & Design-contract:** Ontwerpen en lokaal testen van de Gemini system prompt en 3–5 gouden HTML/SVG-voorbeelden (op 16:9 donkere OLED-stijl met rustige stapsgewijze beweging).
-- [ ] **Fase 2 – Basis Android TV-app & `DreamService`:** Kotlin-project opzetten, sandboxed `WebView`-renderer, minimalistische overlay (klok, voortgangslijn, pixel-shift), interactieve afstandsbediening-navigatie en meegebundelde start-infographics testen op de Philips 48OLED936 via ADB.
-- [ ] **Fase 3 – Gemini API, Validatie & Caching:** `GeminiApiClient`, `CategoryMixer`, `HtmlValidator`, lokale opslag en `WorkManager` achtergrond-aanvulling met daglimiet.
-- [ ] **Fase 4 – Instellingen & Fine-tuning:** TV-instellingenscherm (weergavetijd, modelnaam, categorieën, bibliotheekbeheer/verwijderen) en finetunen op de Philips 48OLED936 (ADB-screensaveractivatie, inactiviteitstijd, leesbaarheid vanaf de bank).
+- [ ] **Fase 1 – Gedeeld OLED-raamwerk & eerste infographic-set (v1):** Ontwerpen van `shell.html` (16:9 donkere OLED-stijl + rustige stapsgewijze beweging), het prompt-/ontwerpcontract voor batches én de eerste 5–10 voorbeeld-infographics (incl. minstens één Nederlandse feestdag), direct te bekijken in de browser.
+- [ ] **Fase 2 – Basis Android TV-app & `DreamService` (v1):** Kotlin-project opzetten, sandboxed `WebView`-renderer, minimalistische overlay (klok, voortgangslijn, pixel-shift), interactieve afstandsbediening-navigatie, `SpecialDayCalendar` en de bibliotheek testen op de Philips 48OLED936 via ADB.
+- [ ] **Fase 3 – Instellingen, bibliotheek-updates & Philips OLED fine-tuning (v1):** TV-instellingenscherm (weergavetijd, categorieën, verborgen items herstellen), makkelijk nieuwe batches toevoegen (`adb push` of gratis GitHub-sync) en finetunen met Projectivy Launcher + Philips OLED-inactiviteitstijd.
+- [ ] **Fase 4 – Automatische LLM-generatie via Gemini API (v2 – optioneel):** Uitbreiden met `GeminiApiClient`, `PromptBuilder`, `CategoryMixer`, `HtmlValidator` en `WorkManager` met strakke dag-/weeklimiet zodra automatische aanvulling gewenst is.
