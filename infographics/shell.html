@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google TV – Informatieve Screensaver</title>
+  <link rel="stylesheet" href="base.css" />
+</head>
+<body>
+  <!-- Optionele PC-preview balk (alleen zichtbaar met ?preview=1) -->
+  <div id="preview-bar" aria-label="Preview bediening">
+    <button id="btn-prev" title="Vorige (Pijltje links)">← Vorige</button>
+    <button id="btn-pause" title="Pauzeer / Hervat (Spatie / Enter)">⏸ Pauze</button>
+    <button id="btn-next" title="Volgende (Pijltje rechts)">Volgende →</button>
+    <button id="btn-replay" title="Animatie opnieuw afspelen (R)">↺ Opnieuw</button>
+    <span class="divider"></span>
+    <label for="sel-speed">Tempo:</label>
+    <select id="sel-speed">
+      <option value="tv">TV-ritme (100s)</option>
+      <option value="fast">Snel testen (25s)</option>
+    </select>
+    <label for="sel-date">Datum-simulatie:</label>
+    <select id="sel-date">
+      <option value="">Vandaag</option>
+      <option value="05-05">5 mei (Bevrijdingsdag)</option>
+      <option value="04-27">27 april (Koningsdag)</option>
+    </select>
+    <span class="divider"></span>
+    <span id="preview-counter">1 / 1</span>
+    <button id="btn-hide-bar" title="Verberg balk (H)">✕</button>
+  </div>
+
+  <div id="viewport">
+    <div id="stage">
+      <div id="pixel-shift-layer">
+        <div id="el-clock" class="clock-overlay" aria-hidden="true"></div>
+        <main id="content"></main>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="el-progress" class="progress-fill"></div>
+      </div>
+
+      <div id="hud-toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STAGE_W = 1920;
+      const STAGE_H = 1080;
+
+      const stage = document.getElementById("stage");
+      const shiftLayer = document.getElementById("pixel-shift-layer");
+      const elContent = document.getElementById("content");
+      const elClock = document.getElementById("el-clock");
+      const elProgress = document.getElementById("el-progress");
+      const hudToast = document.getElementById("hud-toast");
+
+      let catalog = [];
+      let playlist = [];
+      let currentIndex = 0;
+      let isPaused = false;
+      let displayDurationMs = 100000;
+      let elapsedMs = 0;
+      let lastTick = performance.now();
+      let toastTimer = null;
+      let hiddenIds = new Set();
+      let simulatedMmDd = "";
+      let isStandaloneInjected = false;
+
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+        stage.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener("resize", fitStage);
+      fitStage();
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        elClock.textContent = `${hh}:${mm}`;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      function showToast(message, sticky = false) {
+        hudToast.textContent = message;
+        hudToast.classList.add("visible");
+        clearTimeout(toastTimer);
+        if (!sticky) {
+          toastTimer = setTimeout(() => {
+            if (!isPaused) hudToast.classList.remove("visible");
+          }, 2200);
+        }
+      }
+
+      function getActiveMmDd() {
+        if (simulatedMmDd) return simulatedMmDd;
+        const now = new Date();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${m}-${d}`;
+      }
+
+      function isDateInWindow(mmdd, startMmDd, endMmDd) {
+        if (!startMmDd || !endMmDd) return false;
+        if (startMmDd <= endMmDd) return mmdd >= startMmDd && mmdd <= endMmDd;
+        return mmdd >= startMmDd || mmdd <= endMmDd;
+      }
+
+      function buildPlaylist() {
+        const today = getActiveMmDd();
+        const visible = catalog.filter((item) => !hiddenIds.has(item.id));
+        const specialNow = [];
+        const regular = [];
+
+        for (const item of visible) {
+          if (item.specialDay) {
+            const active = isDateInWindow(today, item.specialDay.from, item.specialDay.to);
+            if (active) {
+              specialNow.push(item);
+            } else if (isPreviewMode()) {
+              regular.push(item);
+            }
+          } else {
+            regular.push(item);
+          }
+        }
+        playlist = [...specialNow, ...regular];
+        if (currentIndex >= playlist.length) currentIndex = 0;
+      }
+
+      function renderInfographic(meta, htmlSnippet) {
+        shiftLayer.classList.add("is-fading");
+
+        setTimeout(() => {
+          elContent.innerHTML = htmlSnippet;
+          elapsedMs = 0;
+          lastTick = performance.now();
+          elProgress.style.width = "0%";
+          updatePreviewCounter();
+          shiftLayer.classList.remove("is-fading");
+        }, 420);
+      }
+
+      window.ScreensaverBridge = {
+        loadInfographic(meta, htmlSnippet, durationSeconds) {
+          isStandaloneInjected = true;
+          if (durationSeconds && durationSeconds > 10) {
+            displayDurationMs = durationSeconds * 1000;
+          }
+          renderInfographic(meta, htmlSnippet);
+        },
+        setPaused(paused) {
+          isPaused = Boolean(paused);
+          document.body.classList.toggle("is-paused", isPaused);
+          if (isPaused) {
+            showToast("⏸ Gepauzeerd — druk op OK om verder te gaan", true);
+          } else {
+            lastTick = performance.now();
+            showToast("▶ Hervat");
+          }
+        },
+        showHint(text) {
+          showToast(text);
+        }
+      };
+
+      async function loadByIndex(index) {
+        if (!playlist.length) return;
+        currentIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+        const item = playlist[currentIndex];
+        try {
+          const resp = await fetch(item.file, { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const html = await resp.text();
+          renderInfographic(item, html);
+        } catch (err) {
+          elContent.innerHTML = `<div class="scene"><h1 class="scene-title">Kon infographic niet laden</h1><p class="scene-goal">Start de preview via <code>python preview.py</code>.</p></div>`;
+          console.error(err);
+        }
+      }
+
+      function tick(now) {
+        const dt = now - lastTick;
+        lastTick = now;
+
+        if (!isPaused) {
+          elapsedMs += dt;
+          const pct = Math.min(100, (elapsedMs / displayDurationMs) * 100);
+          elProgress.style.width = `${pct}%`;
+
+          if (elapsedMs >= displayDurationMs && !isStandaloneInjected && playlist.length > 1) {
+            elapsedMs = 0;
+            loadByIndex(currentIndex + 1);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      function togglePause() {
+        window.ScreensaverBridge.setPaused(!isPaused);
+        const btnPause = document.getElementById("btn-pause");
+        if (btnPause) btnPause.textContent = isPaused ? "▶ Hervat" : "⏸ Pauze";
+      }
+
+      function hideCurrent() {
+        if (isStandaloneInjected || playlist.length <= 1) return;
+        const removed = playlist[currentIndex];
+        hiddenIds.add(removed.id);
+        showToast(`Verborgen: "${removed.title}"`);
+        buildPlaylist();
+        loadByIndex(currentIndex);
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (isStandaloneInjected) return;
+        if (e.key === "ArrowRight") {
+          showToast("Volgende infographic →");
+          loadByIndex(currentIndex + 1);
+        } else if (e.key === "ArrowLeft") {
+          showToast("← Vorige infographic");
+          loadByIndex(currentIndex - 1);
+        } else if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          togglePause();
+        } else if (e.key === "ArrowUp") {
+          hideCurrent();
+        } else if (e.key.toLowerCase() === "r") {
+          loadByIndex(currentIndex);
+          showToast("↺ Opnieuw afspelen");
+        } else if (e.key.toLowerCase() === "h") {
+          document.getElementById("preview-bar").classList.toggle("enabled");
+        }
+      });
+
+      function isPreviewMode() {
+        return new URLSearchParams(window.location.search).get("preview") === "1";
+      }
+
+      function updatePreviewCounter() {
+        const el = document.getElementById("preview-counter");
+        if (el && playlist.length) {
+          el.textContent = `${currentIndex + 1} / ${playlist.length}`;
+        }
+      }
+
+      function setupPreviewBar() {
+        const bar = document.getElementById("preview-bar");
+        if (!isPreviewMode()) return;
+        bar.classList.add("enabled");
+
+        document.getElementById("btn-prev").onclick = () => loadByIndex(currentIndex - 1);
+        document.getElementById("btn-next").onclick = () => loadByIndex(currentIndex + 1);
+        document.getElementById("btn-pause").onclick = togglePause;
+        document.getElementById("btn-replay").onclick = () => loadByIndex(currentIndex);
+        document.getElementById("btn-hide-bar").onclick = () => bar.classList.remove("enabled");
+
+        const selSpeed = document.getElementById("sel-speed");
+        selSpeed.onchange = () => {
+          const fast = selSpeed.value === "fast";
+          document.body.classList.toggle("fast-preview", fast);
+          displayDurationMs = fast ? 25000 : 100000;
+          loadByIndex(currentIndex);
+        };
+
+        const selDate = document.getElementById("sel-date");
+        selDate.onchange = () => {
+          simulatedMmDd = selDate.value;
+          buildPlaylist();
+          currentIndex = 0;
+          loadByIndex(0);
+          showToast(simulatedMmDd ? `Datum gesimuleerd: ${simulatedMmDd}` : "Datum: vandaag");
+        };
+      }
+
+      async function init() {
+        setupPreviewBar();
+        if (new URLSearchParams(window.location.search).get("mode") === "android") {
+          return;
+        }
+        try {
+          const resp = await fetch("catalog.json", { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          catalog = data.items || [];
+          buildPlaylist();
+          loadByIndex(0);
+        } catch (err) {
+          elContent.innerHTML = `<div class="scene"><h1 class="scene-title">Start lokaal met preview.py</h1><p class="scene-goal">Draai <code>python preview.py</code> om de 16:9 infographics te bekijken.</p></div>`;
+          console.error(err);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

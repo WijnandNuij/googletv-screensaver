@@ -4,7 +4,7 @@ Een zelfstandige Android TV / Google TV screensaver-app die rustige, leerzame in
 
 In **v1** draait de app volledig kostenloos (€0 API-kosten) op een lokaal/batchgewijs met een LLM gegenereerde bibliotheek van HTML/SVG-infographics. De architectuur is direct voorbereid om in **v2** uit te breiden met automatische LLM API-calls (Google Gemini) vanaf de TV.
 
-> **Status:** Ontwerp & technisch plan uitgewerkt, ontwikkelomgeving geverifieerd — klaar om te starten met Fase 1.
+> **Status:** Fase 1 afgerond (gedeeld 16:9 OLED-raamwerk, 7 voorbeeld-infographics & Gemini-promptcontract staan klaar) — klaar voor Fase 2 (Android TV Kotlin-app).
 
 ---
 
@@ -166,7 +166,7 @@ app/
 
 ## 9. Gefaseerd Stappenplan
 
-- [ ] **Fase 1 – Gedeeld OLED-raamwerk & eerste infographic-set (v1):** Ontwerpen van `shell.html` (16:9 donkere OLED-stijl + rustige stapsgewijze beweging), het prompt-/ontwerpcontract voor batches én de eerste 5–10 voorbeeld-infographics (incl. minstens één Nederlandse feestdag), direct te bekijken in de browser.
+- [x] **Fase 1 – Gedeeld OLED-raamwerk & eerste infographic-set (v1):** Ontwerpen van `shell.html` + `base.css` (16:9 donkere OLED-stijl + rustige stapsgewijze beweging), het prompt-/ontwerpcontract ([PROMPT_TEMPLATE.md](PROMPT_TEMPLATE.md)), lokale browser-preview (`preview.py`) én de eerste 7 voorbeeld-infographics (incl. 5 mei en Koningsdag).
 - [ ] **Fase 2 – Basis Android TV-app & `DreamService` (v1):** Kotlin-project opzetten, sandboxed `WebView`-renderer, minimalistische overlay (klok, voortgangslijn, pixel-shift), interactieve afstandsbediening-navigatie, `SpecialDayCalendar` en de bibliotheek testen op de Philips 48OLED936 via ADB.
 - [ ] **Fase 3 – Instellingen, bibliotheek-updates & Philips OLED fine-tuning (v1):** TV-instellingenscherm (weergavetijd, categorieën, verborgen items herstellen), makkelijk nieuwe batches toevoegen (`adb push` of gratis GitHub-sync) en finetunen met Projectivy Launcher + Philips OLED-inactiviteitstijd.
 - [ ] **Fase 4 – Automatische LLM-generatie via Gemini API (v2 – optioneel):** Uitbreiden met `GeminiApiClient`, `PromptBuilder`, `CategoryMixer`, `HtmlValidator` en `WorkManager` met strakke dag-/weeklimiet zodra automatische aanvulling gewenst is.

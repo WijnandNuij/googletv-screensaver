@@ -1,0 +1,118 @@
+<style>
+  .heart-scene {
+    background:
+      radial-gradient(640px 640px at 50% 54%, rgba(190, 18, 60, 0.28) 0%, transparent 66%),
+      radial-gradient(960px 640px at 50% 24%, rgba(30, 64, 175, 0.16) 0%, transparent 68%),
+      linear-gradient(180deg, #12060b 0%, #0a0509 55%, #060408 100%);
+  }
+  .h-flow-blue {
+    stroke-dasharray: 16 26;
+    animation: h-blood 7.8s linear infinite;
+  }
+  .h-flow-red {
+    stroke-dasharray: 16 26;
+    animation: h-blood 7.8s linear infinite;
+  }
+  .h-organ-beat {
+    transform-origin: 960px 560px;
+    animation: h-beat 3.6s ease-in-out infinite;
+  }
+  @keyframes h-blood {
+    from { stroke-dashoffset: 84; }
+    to   { stroke-dashoffset: 0; }
+  }
+  @keyframes h-beat {
+    0%, 100% { transform: scale(1); }
+    42%      { transform: scale(1.045); }
+  }
+</style>
+
+<div class="scene heart-scene">
+  <!-- Centrale Anatomie-Atlas (symmetrisch over het hele 1920x1080 scherm) -->
+  <svg class="scene-bg" viewBox="0 0 1920 1080" role="img" aria-label="Centrale schematische bloedsomloop met longen, tweekamerig hart en lichaam">
+    <defs>
+      <radialGradient id="heartCenterGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fb7185" stop-opacity="0.35" />
+        <stop offset="100%" stop-color="#fb7185" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Subtiele anatomie-cirkels in het midden -->
+    <circle cx="960" cy="560" r="365" fill="none" stroke="#fb8585" stroke-width="1.5" stroke-dasharray="8 12" opacity="0.16" />
+    <circle cx="960" cy="560" r="245" fill="url(#heartCenterGlow)" />
+
+    <!-- LONGEN bovenaan het diagram -->
+    <g transform="translate(960, 296)">
+      <path d="M -22 -42 C -125 -52, -162 24, -124 62 C -96 86, -24 72, -14 42 Z" fill="#172554" stroke="#56ccf2" stroke-width="3.5" />
+      <path d="M 22 -42 C 125 -52, 162 24, 124 62 C 96 86, 24 72, 14 42 Z" fill="#172554" stroke="#56ccf2" stroke-width="3.5" />
+      <rect x="-12" y="-76" width="24" height="58" rx="8" fill="#1e3a8a" stroke="#56ccf2" stroke-width="2.5" />
+      <text x="0" y="22" text-anchor="middle" font-size="25" fill="#e0f2fe" font-weight="800">LONGEN</text>
+      <text x="0" y="96" text-anchor="middle" font-size="18" fill="#56ccf2" font-weight="600">Verse zuurstof (O₂) ophalen</text>
+    </g>
+
+    <!-- LICHAAM onderaan het diagram -->
+    <g transform="translate(960, 882)">
+      <rect x="-195" y="-52" width="390" height="104" rx="52" fill="#2a121b" stroke="#fb8585" stroke-width="3.5" />
+      <text x="0" y="-4" text-anchor="middle" font-size="26" fill="#fecdd3" font-weight="800">HEEL JE LICHAAM</text>
+      <text x="0" y="28" text-anchor="middle" font-size="19" class="svg-sub">Spieren, hersenen &amp; organen</text>
+    </g>
+
+    <!-- LINKER LUS: Zuurstofarm bloed (blauw) omhoog naar hart -> longen -->
+    <path d="M 780 860 C 590 810, 580 650, 825 588" fill="none" stroke="#1d4ed8" stroke-width="24" stroke-linecap="round" opacity="0.34" />
+    <path class="h-flow-blue" d="M 780 860 C 590 810, 580 650, 825 588" fill="none" stroke="#56ccf2" stroke-width="9" stroke-linecap="round" />
+
+    <path d="M 825 512 C 595 456, 605 332, 820 302" fill="none" stroke="#1d4ed8" stroke-width="24" stroke-linecap="round" opacity="0.34" />
+    <path class="h-flow-blue" d="M 825 512 C 595 456, 605 332, 820 302" fill="none" stroke="#56ccf2" stroke-width="9" stroke-linecap="round" />
+
+    <!-- RECHTER LUS: Zuurstofrijk bloed (koraalrood) omlaag naar hart -> lichaam -->
+    <path d="M 1100 302 C 1315 332, 1325 456, 1095 512" fill="none" stroke="#be123c" stroke-width="24" stroke-linecap="round" opacity="0.38" />
+    <path class="h-flow-red" d="M 1100 302 C 1315 332, 1325 456, 1095 512" fill="none" stroke="#fb8585" stroke-width="9" stroke-linecap="round" />
+
+    <path d="M 1095 588 C 1340 650, 1330 810, 1140 860" fill="none" stroke="#be123c" stroke-width="24" stroke-linecap="round" opacity="0.38" />
+    <path class="h-flow-red" d="M 1095 588 C 1340 650, 1330 810, 1140 860" fill="none" stroke="#fb8585" stroke-width="9" stroke-linecap="round" />
+
+    <!-- HART centraal (2 pompkamers) -->
+    <g class="h-organ-beat">
+      <path d="M 960 684 C 845 612, 804 548, 822 486 C 836 436, 902 426, 960 474 C 1018 426, 1084 436, 1098 486 C 1116 548, 1075 612, 960 684 Z"
+            fill="#1e293b" stroke="#fecdd3" stroke-width="4" />
+      <path d="M 960 684 C 845 612, 804 548, 822 486 C 836 436, 902 426, 960 474 Z" fill="#1d4ed8" opacity="0.52" />
+      <path d="M 960 684 C 1075 612, 1116 548, 1098 486 C 1084 436, 1018 426, 960 474 Z" fill="#be123c" opacity="0.62" />
+      <line x1="960" y1="478" x2="960" y2="680" stroke="#f8fafc" stroke-width="3" stroke-dasharray="6 6" opacity="0.7" />
+      <text x="960" y="566" text-anchor="middle" font-size="34" fill="#ffffff" font-weight="800" letter-spacing="0.06em">HART</text>
+      <text x="960" y="600" text-anchor="middle" font-size="18" fill="#fde2e4" font-weight="600">Dubbele spierpomp</text>
+    </g>
+  </svg>
+
+  <!-- Symmetrische tekstplaatsing: titel GECENTREERD, tekst LINKS en RECHTS! -->
+  <div class="scene-layer">
+    <!-- Gecentreerde titel bovenaan -->
+    <div class="anim-fade" style="--delay: 0.3s; text-align: center; max-width: 1120px; margin: 0 auto;">
+      <span class="pill" style="color: var(--accent-coral); border-color: rgba(251, 133, 133, 0.38);">Het menselijk lichaam</span>
+      <h1 class="scene-title" style="margin-top: 10px;">Hoe pompt je hart bloed door je lichaam?</h1>
+      <p class="scene-goal">Je hart werkt als twee pompen naast elkaar: één voor de longen en één voor de rest van je lijf.</p>
+    </div>
+
+    <!-- LINKERKOLOM: Blauwe rondje + grote dag-statistiek -->
+    <div class="callout anim-left" style="--delay: 2.6s; position: absolute; left: 0; top: 270px; width: 495px; border-left: 5px solid var(--accent-blue);">
+      <div class="callout-title" style="color: var(--accent-blue);">Rondje 1 • Zuurstof ophalen</div>
+      <div class="callout-text">Bloed dat zijn zuurstof heeft afgegeven stroomt terug naar de ene helft van je hart. Die pompt het direct omhoog naar je longen om weer verse lucht te tanken.</div>
+    </div>
+
+    <div class="callout anim-left" style="--delay: 13.8s; position: absolute; left: 0; bottom: 26px; width: 495px; background: rgba(190, 18, 60, 0.16); border-color: rgba(251, 133, 133, 0.36);">
+      <div style="font-size: 62px; font-weight: 900; color: var(--accent-coral); line-height: 1;">100.000×</div>
+      <div style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin-top: 6px;">klopt jouw hart op één enkele dag</div>
+      <div class="callout-text" style="margin-top: 4px;">Zelfs terwijl je diep ligt te slapen werkt deze spier rustig door.</div>
+    </div>
+
+    <!-- RECHTERKOLOM: Koraalrode rondje + sneller kloppen -->
+    <div class="callout anim-right" style="--delay: 7.8s; position: absolute; right: 0; top: 270px; width: 495px; border-right: 5px solid var(--accent-coral); text-align: right;">
+      <div class="callout-title" style="color: var(--accent-coral); justify-content: flex-end;">Rondje 2 • Zuurstof rondbrengen</div>
+      <div class="callout-text">Zodra het bloed vol zuurstof zit, komt het terug in de andere harthelft. Die knijpt krachtig samen en stuurt het naar je hersenen, armen en tenen.</div>
+    </div>
+
+    <div class="callout anim-right" style="--delay: 18.8s; position: absolute; right: 0; bottom: 26px; width: 495px; border-right: 5px solid var(--accent-amber); text-align: right;">
+      <div class="callout-title" style="color: var(--accent-amber); justify-content: flex-end;">Waarom klopt het harder bij sport?</div>
+      <div class="callout-text">Als je rent of voetbalt hebben je spieren extra energie nodig. Je hart schakelt een versnelling hoger zodat er sneller zuurstof aankomt!</div>
+    </div>
+  </div>
+</div>

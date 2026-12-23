@@ -1,0 +1,156 @@
+<style>
+  .king-scene {
+    background:
+      radial-gradient(880px 640px at 72% 38%, rgba(251, 146, 60, 0.24) 0%, transparent 66%),
+      radial-gradient(640px 540px at 20% 25%, rgba(124, 58, 237, 0.16) 0%, transparent 65%),
+      linear-gradient(145deg, #0b071c 0%, #150d26 52%, #1d1016 100%);
+  }
+  .king-arc {
+    stroke-dasharray: 640;
+    stroke-dashoffset: 640;
+    animation: king-draw 4.5s var(--ease-calm) 2.2s forwards;
+  }
+  body.fast-preview .king-arc { animation-delay: 0.6s; animation-duration: 1.5s; }
+  .king-crown-hover {
+    animation: slow-float 5.2s ease-in-out infinite;
+  }
+  @keyframes king-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  .king-timeline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  .king-step {
+    background: rgba(16, 12, 30, 0.82);
+    border: 1px solid rgba(251, 146, 60, 0.3);
+    border-top: 5px solid var(--accent-orange);
+    border-radius: 20px;
+    padding: 22px 26px;
+    backdrop-filter: blur(8px);
+  }
+  .king-year {
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-orange);
+    margin-bottom: 6px;
+  }
+</style>
+
+<div class="scene king-scene">
+  <!-- Full-bleed gestileerde kaart van West-Europa met de historische route Orange -> Nederland -->
+  <svg class="scene-bg" viewBox="0 0 1920 1080" role="img" aria-label="Gestileerde kaart van Zuid-Frankrijk (Orange) naar Nederland met de route van de naam Oranje en een gouden kroon">
+    <defs>
+      <radialGradient id="kingGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fb923c" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Subtiele breedte-/lengtegraden (kaart-sfeer) -->
+    <g stroke="#fb923c" stroke-width="1" opacity="0.08">
+      <line x1="920" y1="0" x2="920" y2="1080" /><line x1="1220" y1="0" x2="1220" y2="1080" />
+      <line x1="1520" y1="0" x2="1520" y2="1080" /><line x1="1820" y1="0" x2="1820" y2="1080" />
+      <line x1="760" y1="220" x2="1920" y2="220" /><line x1="760" y1="460" x2="1920" y2="460" />
+      <line x1="760" y1="700" x2="1920" y2="700" />
+    </g>
+
+    <!-- Gestileerde West-Europa kustlijn (sfeervol silhouet rechts op de canvas) -->
+    <path d="M 1030 780
+             C 980 710, 990 620, 1060 560
+             C 1105 520, 1085 450, 1140 390
+             C 1185 340, 1250 315, 1295 250
+             C 1320 212, 1365 188, 1420 192
+             C 1465 196, 1510 235, 1580 265
+             C 1675 305, 1745 415, 1730 555
+             C 1715 685, 1605 760, 1465 785
+             C 1325 810, 1125 830, 1030 780 Z"
+          fill="#221536" stroke="#fb923c" stroke-opacity="0.28" stroke-width="3" />
+
+    <!-- Oranje markering voor Nederland bovenaan de kaart -->
+    <path d="M 1315 245 C 1340 205, 1395 195, 1432 222 C 1445 252, 1418 292, 1378 302 C 1335 304, 1305 278, 1315 245 Z"
+          fill="#fb923c" fill-opacity="0.42" stroke="#f6c453" stroke-width="3" />
+
+    <!-- Gouden boogroute: Orange (Zuid-Frankrijk) -> Nederland -->
+    <path class="king-arc" d="M 1355 690 C 1225 560, 1245 395, 1368 265"
+          fill="none" stroke="#fb923c" stroke-width="8" stroke-linecap="round" />
+
+    <!-- Locatie 1 op de kaart: Orange (Zuid-Frankrijk) -->
+    <circle cx="1355" cy="690" r="22" fill="#1a1026" stroke="#fb923c" stroke-width="5" />
+    <circle cx="1355" cy="690" r="9" fill="#fb923c" />
+    <rect x="1392" y="646" width="335" height="84" rx="16" fill="#0f0a1d" stroke="#fb923c" stroke-opacity="0.52" />
+    <text x="1559" y="681" text-anchor="middle" font-size="23" fill="#fb923c" font-weight="800">Orange (Zuid-Frankrijk)</text>
+    <text x="1559" y="711" text-anchor="middle" font-size="18" class="svg-sub">Het prinsdom uit het jaar 1544</text>
+
+    <!-- Locatie 2 op de kaart: Nederland -->
+    <circle cx="1368" cy="265" r="25" fill="#1a1026" stroke="#f6c453" stroke-width="5" />
+    <circle cx="1368" cy="265" r="10" fill="#f6c453" />
+    <rect x="1410" y="218" width="350" height="86" rx="16" fill="#0f0a1d" stroke="#f6c453" stroke-opacity="0.55" />
+    <text x="1585" y="255" text-anchor="middle" font-size="24" fill="#f6c453" font-weight="800">Nederland • Huis van Oranje</text>
+    <text x="1585" y="285" text-anchor="middle" font-size="18" class="svg-sub">De familienaam werd onze feestkleur!</text>
+
+    <!-- Zwevende gouden KROON (geneste <g> zodat transform niet botst!) -->
+    <g transform="translate(1075, 290)">
+      <g class="king-crown-hover">
+        <circle cx="0" cy="0" r="92" fill="url(#kingGlow)" />
+        <path d="M -58 22 L -68 -34 L -26 -4 L 0 -48 L 26 -4 L 68 -34 L 58 22 Z" fill="#f6c453" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" />
+        <rect x="-60" y="22" width="120" height="18" rx="6" fill="#fb923c" />
+        <circle cx="0" cy="-54" r="6.5" fill="#fef08a" />
+        <circle cx="-70" cy="-38" r="5.5" fill="#fef08a" />
+        <circle cx="70" cy="-38" r="5.5" fill="#fef08a" />
+      </g>
+    </g>
+
+    <!-- Vlag met oranje wimpel links midden -->
+    <g transform="translate(92, 560)">
+      <rect x="0" y="0" width="230" height="22" rx="5" fill="#fb923c" />
+      <rect x="0" y="30" width="230" height="20" fill="#ef4444" />
+      <rect x="0" y="50" width="230" height="20" fill="#f8fafc" />
+      <rect x="0" y="70" width="230" height="20" fill="#2563eb" />
+      <text x="256" y="42" font-size="22" fill="#fb923c" font-weight="800">De oranje wimpel</text>
+      <text x="256" y="72" font-size="19" class="svg-sub">Hangt op Koningsdag altijd boven de vlag!</text>
+    </g>
+  </svg>
+
+  <!-- Editorial linkerblok + 3-koloms horizontale tijdlijn onderaan -->
+  <div class="scene-layer">
+    <div class="anim-fade" style="--delay: 0.3s; max-width: 820px;">
+      <span class="pill pill-special">27 april • Koningsdag</span>
+      <h1 class="scene-title" style="margin-top: 14px;">Waarom kleurt heel Nederland oranje op Koningsdag?</h1>
+      <p class="scene-goal">Het komt niet door sinaasappels, maar door een stadje in Zuid-Frankrijk!</p>
+    </div>
+
+    <div class="callout anim-left" style="--delay: 3.4s; position: absolute; left: 0; top: 318px; width: 760px; border-left: 5px solid var(--accent-orange);">
+      <div class="callout-title" style="color: var(--accent-orange);">Het geheim achter de kleur oranje</div>
+      <div class="callout-text">In het jaar 1544 erfde de elfjarige Willem het Franse prinsdom <strong>Orange</strong>. Zo kreeg hij de naam <strong>Willem van Oranje</strong> — en omdat hij een belangrijke leider van Nederland werd, groeide oranje uit tot onze nationale feestkleur.</div>
+    </div>
+
+    <!-- HORIZONTALE 3-STAPS TIJDLIJN ONDERAAN -->
+    <div class="king-timeline">
+      <div class="king-step anim-up" style="--delay: 8.6s;">
+        <div class="king-year">Stap 1 • 1544</div>
+        <div class="callout-title">Prins van Orange</div>
+        <div class="callout-text">Willem van Oranje geeft zijn familienaam aan het Nederlandse koningshuis: Oranje-Nassau.</div>
+      </div>
+
+      <div class="king-step anim-up" style="--delay: 14.0s; border-top-color: var(--accent-amber);">
+        <div class="king-year" style="color: var(--accent-amber);">Stap 2 • 27 april</div>
+        <div class="callout-title">De verjaardag van de koning</div>
+        <div class="callout-text">Op 27 april vieren we de verjaardag van koning Willem-Alexander met muziek, Koningsspelen en oranje versiering.</div>
+      </div>
+
+      <div class="king-step anim-up" style="--delay: 19.4s; border-top-color: var(--accent-green);">
+        <div class="king-year" style="color: var(--accent-green);">Stap 3 • De Vrijmarkt</div>
+        <div class="callout-title">Eén dag vrij verkopen</div>
+        <div class="callout-text">Op Koningsdag mag iedereen spulletjes verkopen op een kleedje! Valt 27 april op zondag? Dan vieren we het op 26 april.</div>
+      </div>
+    </div>
+  </div>
+</div>

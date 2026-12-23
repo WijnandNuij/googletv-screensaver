@@ -1,0 +1,390 @@
+/* ==========================================================================
+   Google TV Informatieve Screensaver — Full-Bleed 16:9 OLED Podium (v1.1)
+   Elke infographic krijgt zijn eigen achtergrond-sfeer, compositie en
+   tekstplaatsing binnen de 1920x1080 TV-canvas.
+   ========================================================================== */
+
+:root {
+  --bg-oled: #04060c;
+  --text-primary: #f4f7fb;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-blue: #56ccf2;
+  --accent-amber: #f6c453;
+  --accent-green: #5eead4;
+  --accent-coral: #fb8585;
+  --accent-purple: #b794f4;
+  --accent-orange: #fb923c;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-oled);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-oled);
+  overflow: hidden;
+}
+
+/* De vaste 1920x1080 logische TV-canvas */
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  flex-shrink: 0;
+  background: var(--bg-oled);
+  transform-origin: center center;
+  overflow: hidden;
+}
+
+/* Subtiele OLED pixel-shift wrapper (±6px heel traag over 4 minuten) */
+#pixel-shift-layer {
+  position: absolute;
+  inset: -10px; /* Extra ruimte rondom zodat pixel-shift nooit zwarte randen toont */
+  padding: 10px;
+  animation: oled-pixel-shift 240s ease-in-out infinite;
+  transition: opacity 1.15s ease-in-out;
+}
+
+#pixel-shift-layer.is-fading {
+  opacity: 0;
+}
+
+@keyframes oled-pixel-shift {
+  0%   { transform: translate(0px, 0px); }
+  25%  { transform: translate(5px, 3px); }
+  50%  { transform: translate(-4px, 5px); }
+  75%  { transform: translate(-5px, -3px); }
+  100% { transform: translate(0px, 0px); }
+}
+
+/* Full-bleed container waarin elke infographic zijn eigen wereld bouwt */
+#content {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+/* Standaard scene-klasse voor full-bleed 1920x1080 infographics */
+.scene {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  padding: 66px 86px 64px 86px; /* Ruime TV overscan safe-area */
+  overflow: hidden;
+}
+
+/* Full-bleed achtergrond SVG / decoratielaag */
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scene-layer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   Herbruikbare typografie & zwevende glazen/donkere tekstblokken
+   (vrij plaatsbaar overal in de infographic!)
+   ========================================================================== */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--accent-blue);
+}
+
+.pill-special {
+  background: rgba(251, 146, 60, 0.18);
+  border-color: rgba(251, 146, 60, 0.44);
+  color: var(--accent-orange);
+}
+
+.scene-title {
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  color: var(--text-primary);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+}
+
+.scene-goal {
+  font-size: 25px;
+  line-height: 1.38;
+  color: var(--text-secondary);
+  margin-top: 10px;
+}
+
+/* Zwevende uitleg-kaarten / callouts (vrij te positioneren) */
+.callout {
+  background: rgba(9, 14, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 20px 24px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.callout-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.callout-text {
+  font-size: 21px;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
+.fact-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 24px;
+  border-radius: 18px;
+  background: rgba(246, 196, 83, 0.11);
+  border: 1px solid rgba(246, 196, 83, 0.32);
+  backdrop-filter: blur(8px);
+}
+
+.fact-tag {
+  font-size: 17px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-amber);
+  flex-shrink: 0;
+}
+
+.fact-body {
+  font-size: 21px;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Gevarieerde, rustige onthullings-animaties (geen drukke effecten!)
+   ========================================================================== */
+
+@keyframes reveal-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reveal-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes reveal-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes reveal-scale {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slow-float {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-7px); }
+}
+
+@keyframes slow-pulse {
+  0%, 100% { opacity: 0.68; }
+  50%      { opacity: 1; }
+}
+
+/* Timing-klassen voor stapsgewijze rustige opbouw */
+.anim-fade  { opacity: 0; animation: reveal-fade  1.5s var(--ease-calm) var(--delay, 0.5s) forwards; }
+.anim-up    { opacity: 0; animation: reveal-up    1.5s var(--ease-calm) var(--delay, 2s)   forwards; }
+.anim-left  { opacity: 0; animation: reveal-left  1.5s var(--ease-calm) var(--delay, 2s)   forwards; }
+.anim-right { opacity: 0; animation: reveal-right 1.5s var(--ease-calm) var(--delay, 2s)   forwards; }
+.anim-scale { opacity: 0; animation: reveal-scale 1.6s var(--ease-calm) var(--delay, 2s)   forwards; }
+
+/* Versnelde preview-stand voor testen op PC (verkort alle delays x0.22) */
+body.fast-preview .anim-fade,
+body.fast-preview .anim-up,
+body.fast-preview .anim-left,
+body.fast-preview .anim-right,
+body.fast-preview .anim-scale {
+  animation-delay: calc(var(--delay, 2s) * 0.22) !important;
+}
+
+/* Pauzestand: bevriest alle rustige bewegingen netjes */
+body.is-paused *,
+body.is-paused *::before,
+body.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+.svg-label {
+  font-family: var(--font-sans);
+  fill: var(--text-primary);
+  font-weight: 700;
+}
+
+.svg-sub {
+  font-family: var(--font-sans);
+  fill: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Minimalistische TV-Overlay (klok, voortgangslijn & tijdelijke hints)
+   ========================================================================== */
+
+.clock-overlay {
+  position: absolute;
+  top: 56px;
+  right: 78px;
+  z-index: 20;
+  font-size: 30px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(241, 245, 249, 0.52);
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 25;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(86, 204, 242, 0.55), rgba(246, 196, 83, 0.65));
+  transition: width 0.25s linear;
+}
+
+#hud-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%) translateY(12px);
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: rgba(8, 12, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--text-primary);
+  font-size: 21px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 30;
+}
+
+#hud-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   PC Preview-balk (alleen zichtbaar met ?preview=1)
+   ========================================================================== */
+
+#preview-bar {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(10, 15, 28, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  color: #e2e8f0;
+  font-size: 13px;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+#preview-bar.enabled {
+  display: flex;
+}
+
+#preview-bar button,
+#preview-bar select {
+  background: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#preview-bar button:hover,
+#preview-bar select:hover {
+  background: #334155;
+}
+
+#preview-bar .divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(148, 163, 184, 0.25);
+}

@@ -1,0 +1,161 @@
+<style>
+  .plane-scene {
+    background:
+      radial-gradient(1100px 620px at 56% 52%, rgba(28, 78, 158, 0.32) 0%, transparent 70%),
+      linear-gradient(180deg, #040a18 0%, #091834 58%, #071226 100%);
+  }
+  .plane-air-fast {
+    stroke-dasharray: 34 22;
+    animation: plane-flow 4.8s linear infinite;
+  }
+  .plane-air-slow {
+    stroke-dasharray: 26 24;
+    animation: plane-flow 8.6s linear infinite;
+  }
+  .plane-lift-group {
+    animation: slow-float 4.8s ease-in-out infinite;
+  }
+  .plane-leader {
+    stroke-dasharray: 320;
+    stroke-dashoffset: 320;
+    animation: plane-draw 1.8s var(--ease-calm) var(--delay, 2s) forwards;
+  }
+  body.fast-preview .plane-leader {
+    animation-delay: calc(var(--delay, 2s) * 0.22) !important;
+  }
+  @keyframes plane-flow {
+    from { stroke-dashoffset: 112; }
+    to   { stroke-dashoffset: 0; }
+  }
+  @keyframes plane-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  .plane-callout {
+    position: absolute;
+    width: 410px;
+  }
+</style>
+
+<div class="scene plane-scene">
+  <!-- Full-bleed technische stratosfeer-visual (1920x1080) -->
+  <svg class="scene-bg" viewBox="0 0 1920 1080" role="img" aria-label="Grote dwarsdoorsnede van een vliegtuigvleugel met luchtstromen, drukzones en liftkracht">
+    <defs>
+      <pattern id="bpGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+        <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#56ccf2" stroke-width="1" opacity="0.06" />
+      </pattern>
+      <linearGradient id="wingBody" x1="0" y1="0" x2="1" y2="0.6">
+        <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.45" />
+        <stop offset="55%" stop-color="#1e3a5f" stop-opacity="0.92" />
+        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.96" />
+      </linearGradient>
+      <linearGradient id="liftArrowGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#5eead4" stop-opacity="0.15" />
+        <stop offset="100%" stop-color="#5eead4" stop-opacity="1" />
+      </linearGradient>
+      <radialGradient id="lowPressGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#56ccf2" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#56ccf2" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="highPressGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#f6c453" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#f6c453" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Subtiel blueprint-raster & zachte wolkensilhouetten onderaan -->
+    <rect width="1920" height="1080" fill="url(#bpGrid)" />
+    <path d="M 0 980 Q 220 910, 440 960 T 920 950 T 1460 965 T 1920 930 L 1920 1080 L 0 1080 Z" fill="#1e3a5f" opacity="0.18" />
+    <path d="M 0 1020 Q 320 970, 680 1010 T 1380 995 T 1920 1015 L 1920 1080 L 0 1080 Z" fill="#0f172a" opacity="0.45" />
+
+    <!-- Druk-gloed rond de vleugel -->
+    <ellipse cx="960" cy="405" rx="430" ry="120" fill="url(#lowPressGlow)" />
+    <ellipse cx="980" cy="695" rx="420" ry="115" fill="url(#highPressGlow)" />
+
+    <!-- Snelle luchtstromen BOVEN de vleugel (blauw) -->
+    <path class="plane-air-fast" d="M 40 530 C 310 525, 450 375, 860 355 C 1220 338, 1450 470, 1880 515"
+          fill="none" stroke="#56ccf2" stroke-width="6" stroke-linecap="round" opacity="0.92" />
+    <path class="plane-air-fast" d="M 40 465 C 330 460, 480 315, 880 296 C 1250 280, 1490 405, 1880 448"
+          fill="none" stroke="#56ccf2" stroke-width="4" stroke-linecap="round" opacity="0.58" />
+    <path class="plane-air-fast" d="M 40 405 C 350 400, 510 262, 900 248 C 1270 234, 1520 350, 1880 385"
+          fill="none" stroke="#56ccf2" stroke-width="2.5" stroke-linecap="round" opacity="0.34" />
+
+    <!-- Langzamere luchtstromen ONDER de vleugel (warm amber) -->
+    <path class="plane-air-slow" d="M 40 622 C 420 635, 820 678, 1240 662 C 1520 650, 1710 618, 1880 605"
+          fill="none" stroke="#f6c453" stroke-width="6" stroke-linecap="round" opacity="0.88" />
+    <path class="plane-air-slow" d="M 40 688 C 440 704, 840 742, 1260 726 C 1540 714, 1730 685, 1880 672"
+          fill="none" stroke="#f6c453" stroke-width="4" stroke-linecap="round" opacity="0.55" />
+
+    <!-- GIGANTISCH VLEUGELPROFIEL dwars over het midden -->
+    <path d="M 480 578
+             C 496 445, 740 404, 1065 446
+             C 1275 474, 1432 536, 1488 566
+             C 1365 592, 1060 608, 725 606
+             C 568 605, 476 610, 480 578 Z"
+          fill="url(#wingBody)" stroke="#93c5fd" stroke-width="4.5" />
+    <!-- Binnenstructuur vleugel (blueprint detail) -->
+    <line x1="680" y1="452" x2="680" y2="603" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 6" opacity="0.35" />
+    <line x1="940" y1="436" x2="940" y2="602" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 6" opacity="0.35" />
+    <line x1="1180" y1="468" x2="1180" y2="594" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 6" opacity="0.35" />
+    <text x="920" y="545" text-anchor="middle" font-size="28" fill="#e2e8f0" font-weight="700" letter-spacing="0.06em" opacity="0.85">VLEUGELPROFIEL (ZIJAANZICHT)</text>
+
+    <!-- Drie rustig zwevende LIFTKRACHT-pijlen omhoog -->
+    <g class="plane-lift-group">
+      <line x1="810" y1="424" x2="810" y2="262" stroke="url(#liftArrowGrad)" stroke-width="9" stroke-linecap="round" />
+      <polygon points="810,236 790,274 830,274" fill="#5eead4" />
+      <line x1="935" y1="420" x2="935" y2="232" stroke="url(#liftArrowGrad)" stroke-width="11" stroke-linecap="round" />
+      <polygon points="935,204 912,246 958,246" fill="#5eead4" />
+      <line x1="1060" y1="434" x2="1060" y2="278" stroke="url(#liftArrowGrad)" stroke-width="8" stroke-linecap="round" opacity="0.85" />
+      <polygon points="1060,254 1042,290 1078,290" fill="#5eead4" opacity="0.85" />
+      <text x="935" y="186" text-anchor="middle" font-size="26" fill="#5eead4" font-weight="800" letter-spacing="0.08em">LIFTKRACHT</text>
+    </g>
+
+    <!-- Zwaartekracht tegenhanger -->
+    <line x1="935" y1="628" x2="935" y2="762" stroke="#fb8585" stroke-width="4.5" stroke-dasharray="8 8" opacity="0.85" />
+    <polygon points="935,782 921,756 949,756" fill="#fb8585" />
+    <text x="935" y="814" text-anchor="middle" font-size="22" fill="#fb8585" font-weight="700">Zwaartekracht (gewicht)</text>
+
+    <!-- Aanwijslijnen die rustig getekend worden naar de zwevende callouts -->
+    <path class="plane-leader" style="--delay: 2.2s" d="M 380 562 L 456 562" fill="none" stroke="#56ccf2" stroke-width="3" />
+    <circle class="anim-fade" style="--delay: 3.4s" cx="458" cy="562" r="6" fill="#56ccf2" />
+
+    <path class="plane-leader" style="--delay: 7.4s" d="M 1190 365 L 1320 278 L 1385 278" fill="none" stroke="#56ccf2" stroke-width="3" />
+    <circle class="anim-fade" style="--delay: 8.6s" cx="1190" cy="365" r="6" fill="#56ccf2" />
+
+    <path class="plane-leader" style="--delay: 12.6s" d="M 1170 676 L 1285 775 L 1385 775" fill="none" stroke="#f6c453" stroke-width="3" />
+    <circle class="anim-fade" style="--delay: 13.8s" cx="1170" cy="676" r="6" fill="#f6c453" />
+  </svg>
+
+  <!-- Tekstlagen geïntegreerd op verschillende plekken in de infographic -->
+  <div class="scene-layer">
+    <!-- Titel compact linksboven -->
+    <div class="anim-fade" style="--delay: 0.3s; max-width: 820px;">
+      <span class="pill">Techniek &amp; uitvindingen</span>
+      <h1 class="scene-title" style="margin-top: 14px;">Hoe blijft een zwaar vliegtuig in de lucht?</h1>
+      <p class="scene-goal">Hoe een slimme vleugelvorm en stromende lucht samen voor liftkracht zorgen.</p>
+    </div>
+
+    <!-- Callout 1: Links voor de vleugel (Rijwind) -->
+    <div class="callout plane-callout anim-left" style="--delay: 2.8s; left: 0; top: 448px; width: 350px; border-left: 5px solid var(--accent-blue);">
+      <div class="callout-title" style="color: var(--accent-blue);">1. Harde rijwind</div>
+      <div class="callout-text">De motoren duwen het vliegtuig razendsnel vooruit, zodat er veel lucht langs de vleugels stroomt.</div>
+    </div>
+
+    <!-- Callout 2: Rechtsboven (Bovenkant vleugel) -->
+    <div class="callout plane-callout anim-right" style="--delay: 8.0s; right: 0; top: 185px; border-left: 5px solid var(--accent-blue);">
+      <div class="callout-title" style="color: var(--accent-blue);">2. Snelle lucht bovenlangs</div>
+      <div class="callout-text">De bovenkant is bol. De lucht stroomt er vlot overheen, waardoor de luchtdruk boven de vleugel daalt.</div>
+    </div>
+
+    <!-- Callout 3: Rechtsonder (Onderkant vleugel) -->
+    <div class="callout plane-callout anim-right" style="--delay: 13.2s; right: 0; top: 682px; border-left: 5px solid var(--accent-amber);">
+      <div class="callout-title" style="color: var(--accent-amber);">3. Hogere druk duwt omhoog</div>
+      <div class="callout-text">Onder de vleugel blijft de luchtdruk hoger en wordt lucht omlaag gestuurd. Dat duwt de vleugel krachtig op!</div>
+    </div>
+
+    <!-- Callout 4 + Weetje: Rustige onderbalk linksonder -->
+    <div class="fact-strip anim-up" style="--delay: 18.8s; position: absolute; left: 0; bottom: 0; max-width: 1180px;">
+      <span class="fact-tag">Wist je dat?</span>
+      <span class="fact-body">Zodra de liftkracht sterker is dan de zwaartekracht stijgt het vliegtuig op — zelfs een reus van 300.000 kilo (even zwaar als 50 olifanten)!</span>
+    </div>
+  </div>
+</div>

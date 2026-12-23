@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "defaultDisplaySeconds": 100,
+  "items": [
+    {
+      "id": "vliegtuig-vliegen",
+      "title": "Hoe blijft een zwaar vliegtuig in de lucht?",
+      "goal": "Begrijpen hoe de vorm van een vleugel en stromende lucht voor liftkracht zorgen.",
+      "category": "Techniek & uitvindingen",
+      "ageRange": "7-10",
+      "file": "items/vliegtuig-vliegen.html"
+    },
+    {
+      "id": "regenboog-ontstaan",
+      "title": "Hoe ontstaat een regenboog in de lucht?",
+      "goal": "Ontdekken hoe één regendruppel zonlicht splitst in zeven kleuren.",
+      "category": "Natuur & weer",
+      "ageRange": "7-10",
+      "file": "items/regenboog-ontstaan.html"
+    },
+    {
+      "id": "hart-bloed-pompen",
+      "title": "Hoe pompt je hart bloed door je hele lichaam?",
+      "goal": "Zien hoe je hart in twee rondjes zuurstof ophaalt bij je longen en wegbrengt.",
+      "category": "Het menselijk lichaam",
+      "ageRange": "7-10",
+      "file": "items/hart-bloed-pompen.html"
+    },
+    {
+      "id": "maan-fasen",
+      "title": "Waarom heeft de maan elke week een andere vorm?",
+      "goal": "Snappen dat de maan niet van vorm verandert, maar dat wij steeds een ander verlicht stuk zien.",
+      "category": "Ruimte & sterrenkunde",
+      "ageRange": "7-10",
+      "file": "items/maan-fasen.html"
+    },
+    {
+      "id": "bijen-honing",
+      "title": "Hoe maken bijen van bloemen zoete honing?",
+      "goal": "Leren hoe nectar uit bloemen in de bijenkorf verandert in dikke honing.",
+      "category": "Natuur & dieren",
+      "ageRange": "7-10",
+      "file": "items/bijen-honing.html"
+    },
+    {
+      "id": "bevrijdingsdag-5-mei",
+      "title": "Waarom vieren we op 5 mei Bevrijdingsdag?",
+      "goal": "Begrijpen wat het verschil is tussen 4 mei en 5 mei en waarom vrijheid bijzonder is.",
+      "category": "Geschiedenis & samenleving",
+      "ageRange": "7-10",
+      "specialDay": {
+        "label": "4 & 5 mei • Herdenken & Vrijheid",
+        "from": "05-03",
+        "to": "05-06"
+      },
+      "file": "items/bevrijdingsdag-5-mei.html"
+    },
+    {
+      "id": "koningsdag-oranje",
+      "title": "Waarom kleurt heel Nederland oranje op Koningsdag?",
+      "goal": "Ontdekken waar de kleur oranje vandaan komt en hoe Koningsdag wordt gevierd.",
+      "category": "Geschiedenis & cultuur",
+      "ageRange": "7-10",
+      "specialDay": {
+        "label": "27 april • Koningsdag",
+        "from": "04-24",
+        "to": "04-28"
+      },
+      "file": "items/koningsdag-oranje.html"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+<style>
+  .mei-scene {
+    background:
+      radial-gradient(840px 680px at 78% 52%, rgba(251, 146, 60, 0.25) 0%, transparent 66%),
+      linear-gradient(90deg, #070d1a 0%, #0d172b 46%, #181415 54%, #241509 100%);
+  }
+  .mei-flame-out {
+    transform-origin: 1415px 520px;
+    animation: mei-breath 4.8s ease-in-out infinite;
+  }
+  .mei-flame-in {
+    transform-origin: 1415px 526px;
+    animation: mei-breath 3.9s ease-in-out 0.6s infinite;
+  }
+  .mei-spark {
+    animation: mei-rise 6.5s ease-in-out infinite;
+  }
+  .mei-spark-2 {
+    animation: mei-rise 8s ease-in-out 2.2s infinite;
+  }
+  .mei-bridge {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    animation: mei-draw 3.2s var(--ease-calm) 6.5s forwards;
+  }
+  body.fast-preview .mei-bridge { animation-delay: 1.5s; animation-duration: 1.2s; }
+  @keyframes mei-breath {
+    0%, 100% { transform: scale(1, 1) rotate(-1deg); opacity: 0.9; }
+    50%      { transform: scale(1.045, 1.07) rotate(1.4deg); opacity: 1; }
+  }
+  @keyframes mei-rise {
+    0%   { transform: translateY(0px); opacity: 0; }
+    30%  { opacity: 0.85; }
+    100% { transform: translateY(-75px); opacity: 0; }
+  }
+  @keyframes mei-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  .mei-pillar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: rgba(251, 191, 36, 0.09);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    font-size: 21px;
+    color: var(--text-primary);
+  }
+</style>
+
+<div class="scene mei-scene">
+  <!-- Full-bleed Tweeluik: links 4 mei (stilte/blauw-zilver), rechts 5 mei (warm gouden vuur) -->
+  <svg class="scene-bg" viewBox="0 0 1920 1080" role="img" aria-label="Tweeluik: links 4 mei met 20:00 klok en halfstok vlag, rechts 5 mei met het bevrijdingsvuur en vlag in top">
+    <defs>
+      <radialGradient id="meiFireGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fb923c" stop-opacity="0.52" />
+        <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Subtiele verticale middenlijn tussen 4 mei en 5 mei -->
+    <line x1="960" y1="225" x2="960" y2="930" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 12" opacity="0.24" />
+
+    <!-- LINKERHELFT: 4 MEI — Stille klok op 20:00 + vlag halfstok -->
+    <g transform="translate(300, 490)">
+      <circle cx="0" cy="0" r="118" fill="#101a30" stroke="#cbd5e1" stroke-width="4.5" />
+      <circle cx="0" cy="0" r="102" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 14" opacity="0.5" />
+      <!-- Wijzers op 20:00 -->
+      <line x1="0" y1="0" x2="0" y2="-76" stroke="#f1f5f9" stroke-width="6" stroke-linecap="round" />
+      <line x1="0" y1="0" x2="-58" y2="33" stroke="#f1f5f9" stroke-width="8" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="8" fill="#94a3b8" />
+      <text x="0" y="160" text-anchor="middle" font-size="30" fill="#e2e8f0" font-weight="800">20:00 uur</text>
+      <text x="0" y="194" text-anchor="middle" font-size="21" fill="#94a3b8" font-weight="600">2 minuten stilte</text>
+    </g>
+
+    <!-- Vlag HALFSTOK links -->
+    <g transform="translate(565, 390)">
+      <line x1="0" y1="0" x2="0" y2="265" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="7" fill="#cbd5e1" />
+      <g transform="translate(4, 102)">
+        <rect x="0" y="0" width="96" height="19" fill="#dc2626" opacity="0.88" />
+        <rect x="0" y="19" width="96" height="19" fill="#e2e8f0" opacity="0.88" />
+        <rect x="0" y="38" width="96" height="19" fill="#2563eb" opacity="0.88" />
+      </g>
+      <text x="52" y="298" text-anchor="middle" font-size="19" fill="#94a3b8" font-weight="600">Vlag halfstok</text>
+    </g>
+
+    <!-- Verbindingspijl van 4 mei naar 5 mei -->
+    <path class="mei-bridge" d="M 855 510 L 1058 510" fill="none" stroke="#f6c453" stroke-width="5" stroke-linecap="round" />
+    <polygon class="anim-fade" style="--delay: 8.6s" points="1072,510 1050,498 1050,522" fill="#f6c453" />
+
+    <!-- RECHTERHELFT: 5 MEI — Stralend Bevrijdingsvuur + vlag in top -->
+    <circle cx="1415" cy="460" r="240" fill="url(#meiFireGlow)" />
+
+    <!-- Zacht opstijgende gouden lichtvonkjes -->
+    <g class="mei-spark">
+      <circle cx="1378" cy="340" r="4.5" fill="#fde047" />
+      <circle cx="1456" cy="360" r="3.5" fill="#fb923c" />
+    </g>
+    <g class="mei-spark-2">
+      <circle cx="1418" cy="310" r="4" fill="#fef08a" />
+      <circle cx="1440" cy="395" r="3" fill="#fde047" />
+    </g>
+
+    <!-- Bevrijdingsvlam (gecentreerd op x=1415, geen conflicterende SVG transform) -->
+    <g class="mei-flame-out">
+      <path d="M 1415 316 C 1484 394, 1492 476, 1415 538 C 1338 476, 1346 394, 1415 316 Z" fill="#fb923c" />
+    </g>
+    <g class="mei-flame-in">
+      <path d="M 1415 374 C 1456 426, 1460 482, 1415 524 C 1370 482, 1374 426, 1415 374 Z" fill="#fde047" />
+    </g>
+    <rect x="1376" y="534" width="78" height="18" rx="6" fill="#cbd5e1" />
+    <rect x="1396" y="552" width="38" height="72" rx="8" fill="#94a3b8" />
+    <text x="1415" y="662" text-anchor="middle" font-size="28" fill="#fde047" font-weight="800">Het Bevrijdingsvuur</text>
+
+    <!-- Vlag IN TOP uiterst rechts -->
+    <g transform="translate(1665, 390)">
+      <line x1="0" y1="0" x2="0" y2="265" stroke="#fde047" stroke-width="6" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="8" fill="#f6c453" />
+      <g transform="translate(4, 10)">
+        <rect x="0" y="0" width="96" height="19" fill="#ef4444" />
+        <rect x="0" y="19" width="96" height="19" fill="#f8fafc" />
+        <rect x="0" y="38" width="96" height="19" fill="#2563eb" />
+      </g>
+      <text x="52" y="298" text-anchor="middle" font-size="19" fill="#f6c453" font-weight="700">Vlag in top!</text>
+    </g>
+  </svg>
+
+  <!-- Tweeluik tekstlagen -->
+  <div class="scene-layer">
+    <!-- Titel gecentreerd over het hele tweeluik -->
+    <div class="anim-fade" style="--delay: 0.3s; text-align: center; max-width: 1180px; margin: 0 auto;">
+      <span class="pill pill-special">4 &amp; 5 mei • Nederlandse gedenk- &amp; feestdag</span>
+      <h1 class="scene-title" style="margin-top: 10px;">Waarom vieren we op 5 mei Bevrijdingsdag?</h1>
+      <p class="scene-goal">Het verschil tussen stil herdenken op 4 mei en samen vrijheid vieren op 5 mei.</p>
+    </div>
+
+    <!-- LINKERKANT: 4 MEI kop + uitleg onder de klok -->
+    <div class="anim-left" style="--delay: 2.2s; position: absolute; left: 26px; top: 224px;">
+      <div style="font-size: 56px; font-weight: 900; color: #cbd5e1; letter-spacing: 0.04em;">4 MEI</div>
+      <div style="font-size: 24px; color: #94a3b8; font-weight: 600;">Nationale Dodenherdenking</div>
+    </div>
+
+    <div class="callout anim-up" style="--delay: 4.8s; position: absolute; left: 26px; bottom: 96px; width: 770px; border-left: 5px solid #94a3b8;">
+      <div class="callout-title" style="color: #e2e8f0;">Even helemaal stil zijn</div>
+      <div class="callout-text">Op 4 mei denken we om 20:00 uur twee minuten in stilte aan alle mensen die zijn omgekomen in de Tweede Wereldoorlog en andere oorlogen.</div>
+    </div>
+
+    <!-- RECHTERKANT: 5 MEI kop + 3 pijlers van vrijheid -->
+    <div class="anim-right" style="--delay: 9.2s; position: absolute; left: 950px; top: 224px;">
+      <div style="font-size: 56px; font-weight: 900; color: var(--accent-amber); letter-spacing: 0.04em;">5 MEI</div>
+      <div style="font-size: 24px; color: var(--accent-orange); font-weight: 600;">Bevrijdingsdag (sinds 1945)</div>
+    </div>
+
+    <div style="position: absolute; right: 20px; bottom: 96px; width: 780px; display: flex; flex-direction: column; gap: 12px;">
+      <div class="mei-pillar anim-right" style="--delay: 12.2s;">
+        <span style="color: var(--accent-amber); font-weight: 900;">1945</span>
+        <span>Na vijf jaar oorlog werd heel Nederland op 5 mei 1945 weer bevrijd.</span>
+      </div>
+      <div class="mei-pillar anim-right" style="--delay: 16.5s;">
+        <span style="color: var(--accent-green); font-weight: 900;">Vrij</span>
+        <span>Vrijheid betekent veilig naar school kunnen, je mening mogen geven en jezelf mogen zijn.</span>
+      </div>
+      <div class="mei-pillar anim-right" style="--delay: 20.8s;">
+        <span style="color: var(--accent-orange); font-weight: 900;">Vuur</span>
+        <span>Lopers brengen het bevrijdingsvuur vanuit Wageningen door heel Nederland om vrede door te geven.</span>
+      </div>
+    </div>
+
+    <!-- Onderaan: rustige verbindingszin -->
+    <div class="anim-fade" style="--delay: 24.5s; position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 22px; color: var(--accent-green); font-weight: 600;">
+      Samen stilstaan op 4 mei, zodat we op 5 mei extra goed weten hoe waardevol vrede is.
+    </div>
+  </div>
+</div>
